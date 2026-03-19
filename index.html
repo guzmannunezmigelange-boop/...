@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INFERNO HACK SUITE</title>
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Share+Tech+Mono&family=Oswald:wght@700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red:#ff1a1a; --dark-red:#8b0000; --orange:#ff6600;
+  --ember:#ff4500; --black:#050505; --dark:#0a0a0a; --green:#00ff41;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--black);font-family:'Share Tech Mono',monospace;color:#e0e0e0;overflow-x:hidden;}
+
+/* ── SPLASH ── */
+#splash{
+  position:fixed;inset:0;z-index:999;background:#000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;
+}
+.fire-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 110%,#ff4500 0%,#8b0000 28%,#1a0000 55%,#000 100%);
+  animation:pulsefire 2s ease-in-out infinite alternate;
+}
+@keyframes pulsefire{from{opacity:.65}to{opacity:1}}
+
+.spark{position:absolute;border-radius:50%;animation:riseUp linear infinite;opacity:0;}
+@keyframes riseUp{
+  0%{transform:translateY(0) scale(1);opacity:.9;}
+  80%{opacity:.2;}
+  100%{transform:translateY(-110vh) scale(.2);opacity:0;}
+}
+
+.devil-wrap{
+  position:relative;z-index:5;
+  animation:floatD 3s ease-in-out infinite;
+  filter:drop-shadow(0 0 28px #ff4500) drop-shadow(0 0 55px #ff0000);
+}
+@keyframes floatD{0%,100%{transform:translateY(0) rotate(-1deg);}50%{transform:translateY(-18px) rotate(1deg);}}
+.devil-svg{width:260px;height:300px;}
+.eye-glow{animation:eyeP 1.2s ease-in-out infinite alternate;}
+@keyframes eyeP{from{fill:#ff4500;}to{fill:#ffdd00;filter:brightness(2.2);}}
+.tail{animation:tailW 1.8s ease-in-out infinite alternate;transform-origin:top center;}
+@keyframes tailW{from{transform:rotate(-8deg)}to{transform:rotate(12deg)}}
+
+.splash-title{
+  font-family:'Creepster',cursive;font-size:clamp(3rem,9vw,6.5rem);
+  letter-spacing:.14em;color:var(--red);
+  text-shadow:0 0 10px #ff0000,0 0 30px #ff4500,0 0 60px #ff6600,4px 4px 0 #2a0000;
+  position:relative;z-index:5;animation:flicker 4s infinite;margin-top:10px;
+}
+@keyframes flicker{0%,90%,100%{opacity:1}91%{opacity:.4}93%{opacity:1}96%{opacity:.2}98%{opacity:1}}
+
+.splash-sub{
+  font-size:.75rem;letter-spacing:.45em;color:#ff6600;text-transform:uppercase;
+  margin-top:6px;position:relative;z-index:5;text-shadow:0 0 8px #ff4500;
+}
+.btn-enter{
+  margin-top:38px;position:relative;z-index:5;
+  font-family:'Creepster',cursive;font-size:1.25rem;letter-spacing:.3em;color:#ff4500;
+  border:2px solid #ff4500;padding:14px 44px;background:transparent;cursor:pointer;
+  text-transform:uppercase;
+  box-shadow:0 0 14px #ff4500,inset 0 0 14px rgba(255,69,0,.12);
+  animation:btnP 2s ease-in-out infinite;transition:all .25s;
+}
+@keyframes btnP{
+  0%,100%{box-shadow:0 0 14px #ff4500,inset 0 0 14px rgba(255,69,0,.12);}
+  50%{box-shadow:0 0 36px #ff0000,0 0 60px #ff6600,inset 0 0 22px rgba(255,69,0,.28);}
+}
+.btn-enter:hover{background:#ff4500;color:#000;transform:scale(1.06);}
+#splash.hide{animation:splashOut .7s ease-in forwards;pointer-events:none;}
+@keyframes splashOut{to{opacity:0;transform:scale(1.08);}}
+
+/* ── APP ── */
+#app{display:none;min-height:100vh;flex-direction:column;}
+#app.visible{display:flex;}
+
+header{
+  background:linear-gradient(90deg,#070000,#150000,#070000);
+  border-bottom:1px solid #2a0000;padding:13px 26px;
+  display:flex;align-items:center;gap:14px;
+  box-shadow:0 2px 24px rgba(139,0,0,.5);
+}
+.logo{font-family:'Creepster',cursive;font-size:1.7rem;color:var(--red);text-shadow:0 0 10px #ff4500;letter-spacing:.1em;}
+.dot{width:9px;height:9px;background:var(--green);border-radius:50%;margin-left:auto;box-shadow:0 0 8px var(--green);animation:blink 1.4s infinite;}
+@keyframes blink{50%{opacity:.15}}
+.dot-lbl{font-size:.65rem;color:var(--green);letter-spacing:.2em;}
+
+.layout{display:grid;grid-template-columns:220px 1fr;flex:1;}
+
+nav{background:#070707;border-right:1px solid #160000;padding:20px 0;}
+.nav-sep{padding:8px 16px 4px;font-size:.58rem;letter-spacing:.35em;color:#440000;text-transform:uppercase;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:11px 20px;cursor:pointer;
+  font-size:.8rem;color:#666;border-left:3px solid transparent;
+  transition:all .22s;letter-spacing:.06em;
+}
+.nav-item:hover,.nav-item.active{color:var(--orange);border-left-color:var(--red);background:rgba(139,0,0,.1);}
+.ni{font-size:.95rem;width:20px;text-align:center;}
+
+main{padding:28px;overflow-y:auto;background:var(--dark);flex:1;}
+.page{display:none;}
+.page.active{display:block;}
+
+h2{
+  font-family:'Oswald',sans-serif;font-size:1.4rem;color:var(--red);
+  letter-spacing:.12em;text-transform:uppercase;
+  border-bottom:1px solid #1c0000;padding-bottom:10px;margin-bottom:22px;
+  text-shadow:0 0 8px rgba(255,26,26,.4);
+}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:26px;}
+.card{background:#0d0d0d;border:1px solid #1a0000;padding:20px;border-radius:3px;cursor:pointer;transition:all .28s;}
+.card:hover{border-color:var(--dark-red);box-shadow:0 0 18px rgba(139,0,0,.35);transform:translateY(-2px);}
+.card-icon{font-size:1.9rem;margin-bottom:10px;}
+.card-title{font-size:.8rem;color:var(--orange);letter-spacing:.08em;margin-bottom:6px;}
+.card-desc{font-size:.7rem;color:#4a4a4a;line-height:1.55;}
+
+.terminal{
+  background:#060606;border:1px solid #1a0000;border-radius:3px;
+  padding:16px;font-size:.78rem;line-height:1.7;
+  min-height:240px;max-height:340px;overflow-y:auto;margin-bottom:14px;
+}
+.terminal::-webkit-scrollbar{width:4px;}
+.terminal::-webkit-scrollbar-thumb{background:#3a0000;}
+.t-line{margin:2px 0;}
+.t-cmd{color:var(--green);}
+.t-out{color:#888;}
+.t-err{color:var(--red);}
+.t-info{color:#ff9900;}
+
+.term-row{display:flex;gap:10px;align-items:center;}
+.term-prompt{color:var(--green);font-size:.8rem;white-space:nowrap;}
+.term-input{
+  flex:1;background:#0a0a0a;border:1px solid #1a0000;
+  color:var(--green);font-family:'Share Tech Mono',monospace;
+  font-size:.8rem;padding:9px 12px;outline:none;caret-color:var(--green);
+}
+.term-input:focus{border-color:#3a0000;}
+
+.scan-form{display:grid;grid-template-columns:1fr auto;gap:10px;margin-bottom:16px;}
+.inp{
+  background:#0a0a0a;border:1px solid #1a0000;color:#e0e0e0;
+  font-family:'Share Tech Mono',monospace;font-size:.8rem;padding:10px 14px;outline:none;
+}
+.inp:focus{border-color:var(--dark-red);}
+.btn-primary{
+  background:#1a0000;border:1px solid var(--dark-red);color:var(--red);
+  font-family:'Share Tech Mono',monospace;font-size:.78rem;padding:10px 20px;
+  cursor:pointer;letter-spacing:.1em;transition:all .22s;white-space:nowrap;
+}
+.btn-primary:hover{background:var(--dark-red);color:#fff;box-shadow:0 0 12px rgba(139,0,0,.5);}
+.btn-run{
+  background:#1a0000;border:1px solid var(--dark-red);color:var(--red);
+  font-family:'Share Tech Mono',monospace;font-size:.78rem;padding:9px 18px;
+  cursor:pointer;letter-spacing:.1em;transition:all .22s;
+}
+.btn-run:hover{background:var(--dark-red);color:#fff;}
+
+.result-table{width:100%;border-collapse:collapse;font-size:.76rem;}
+.result-table th{background:#100000;color:#ff4500;padding:9px 12px;text-align:left;letter-spacing:.08em;border-bottom:1px solid #1a0000;}
+.result-table td{padding:8px 12px;border-bottom:1px solid #0d0000;color:#888;}
+.result-table tr:hover td{background:rgba(139,0,0,.07);color:#e0e0e0;}
+.badge-open{color:#00ff41;font-size:.7rem;}
+.badge-close{color:#333;font-size:.7rem;}
+
+.prog-wrap{background:#0a0a0a;border:1px solid #1a0000;border-radius:2px;height:6px;margin:6px 0 14px;}
+.prog-bar{height:100%;background:linear-gradient(90deg,#8b0000,#ff4500);border-radius:2px;transition:width .4s;}
+
+.tag{display:inline-block;padding:2px 8px;font-size:.65rem;border-radius:2px;margin:2px;letter-spacing:.08em;}
+.tag-red{background:rgba(139,0,0,.3);color:#ff4444;border:1px solid #3a0000;}
+.tag-org{background:rgba(180,70,0,.3);color:#ff9944;border:1px solid #4a2000;}
+.tag-gray{background:rgba(40,40,40,.6);color:#666;border:1px solid #222;}
+
+.info-panel{
+  background:linear-gradient(180deg,rgba(25,0,0,.55),rgba(10,10,10,.95));
+  border:1px solid #220000;border-radius:4px;padding:16px 18px;margin:0 0 18px;
+}
+.info-title{color:#ff7a33;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px;}
+.info-copy{color:#8e8e8e;font-size:.74rem;line-height:1.7;}
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:18px;}
+.guide-card{background:#0c0c0c;border:1px solid #1a0000;border-radius:4px;padding:14px;}
+.guide-step{color:#ff4500;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;}
+.guide-card p{color:#777;font-size:.72rem;line-height:1.7;}
+.camera-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;}
+.cam-card{background:#0d0d0d;border:1px solid #1a0000;border-radius:4px;overflow:hidden;}
+.cam-feed{
+  height:156px;position:relative;display:flex;align-items:flex-end;padding:12px;
+  background:
+    linear-gradient(180deg,transparent,rgba(0,0,0,.75)),
+    repeating-linear-gradient(180deg,rgba(255,255,255,.02) 0 2px,transparent 2px 4px),
+    radial-gradient(circle at 20% 20%,rgba(255,90,0,.28),transparent 28%),
+    linear-gradient(135deg,#1d0000,#090909 45%,#1b0900);
+}
+.cam-feed::before{
+  content:"REC";position:absolute;top:10px;left:10px;color:#fff;background:#9b0000;
+  border:1px solid #ff3b3b;font-size:.62rem;padding:2px 6px;letter-spacing:.14em;
+}
+.cam-label{font-family:'Oswald',sans-serif;font-size:1rem;letter-spacing:.08em;color:#fff;text-shadow:0 0 12px rgba(0,0,0,.8);}
+.cam-meta{padding:12px 14px;}
+.cam-meta p{font-size:.72rem;color:#777;line-height:1.6;}
+.legal-note{
+  margin-top:16px;padding:12px 14px;border:1px solid #2b1200;background:rgba(45,16,0,.35);
+  color:#b18872;font-size:.72rem;line-height:1.7;
+}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 18px;}
+.stat-card{background:#0d0d0d;border:1px solid #1a0000;border-radius:4px;padding:14px 16px;}
+.stat-label{font-size:.68rem;color:#8f4b2d;letter-spacing:.16em;text-transform:uppercase;margin-bottom:8px;}
+.stat-value{font-family:'Oswald',sans-serif;font-size:1.8rem;color:#fff;letter-spacing:.04em;}
+.stat-sub{font-size:.7rem;color:#707070;margin-top:6px;line-height:1.5;}
+.pro-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-bottom:18px;}
+.panel{background:#0d0d0d;border:1px solid #1a0000;border-radius:4px;padding:16px;}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.panel-head strong{color:#ff6a2e;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;}
+.panel-head span{font-size:.66rem;color:#6c6c6c;letter-spacing:.12em;}
+.mini-list{display:grid;gap:9px;}
+.mini-item{display:flex;justify-content:space-between;gap:12px;padding:9px 10px;border:1px solid #170000;background:#0a0a0a;border-radius:3px;}
+.mini-item b{font-size:.73rem;color:#d7d7d7;}
+.mini-item em{font-style:normal;font-size:.68rem;color:#7a7a7a;}
+.mini-item span{font-size:.68rem;color:#ff934d;white-space:nowrap;}
+.table-lite{width:100%;border-collapse:collapse;font-size:.73rem;}
+.table-lite th,.table-lite td{padding:9px 10px;border-bottom:1px solid #140000;text-align:left;}
+.table-lite th{color:#ff7a33;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;}
+.table-lite td{color:#8a8a8a;}
+.severity-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;box-shadow:0 0 8px currentColor;}
+.sev-high{color:#ff4030;}
+.sev-med{color:#ff9b2f;}
+.sev-low{color:#8a8a8a;}
+.timeline{display:grid;gap:10px;margin-top:10px;}
+.timeline-item{border-left:2px solid #3a0000;padding-left:12px;}
+.timeline-item strong{display:block;color:#d5d5d5;font-size:.73rem;margin-bottom:4px;}
+.timeline-item span{display:block;color:#7d7d7d;font-size:.68rem;line-height:1.6;}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.pill{padding:6px 10px;border:1px solid #2a1200;background:#140b06;color:#bf835a;font-size:.68rem;letter-spacing:.08em;border-radius:999px;}
+.catalog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:18px 0;}
+.catalog-card{background:#0d0d0d;border:1px solid #1a0000;border-radius:4px;padding:16px;}
+.catalog-card h3{font-family:'Oswald',sans-serif;font-size:1.02rem;color:#ff6b2f;letter-spacing:.08em;margin-bottom:10px;}
+.catalog-card ul{list-style:none;display:grid;gap:9px;}
+.catalog-card li{color:#818181;font-size:.72rem;line-height:1.65;padding-left:12px;position:relative;}
+.catalog-card li::before{content:"";position:absolute;left:0;top:.55em;width:5px;height:5px;border-radius:50%;background:#ff4500;box-shadow:0 0 10px #ff4500;}
+
+@media (max-width: 860px){
+  .layout{grid-template-columns:1fr;}
+  nav{border-right:none;border-bottom:1px solid #160000;padding:10px 0;}
+  main{padding:18px;}
+  footer{padding:10px 18px;gap:12px;flex-direction:column;}
+  .pro-grid{grid-template-columns:1fr;}
+}
+
+@media (max-width: 640px){
+  .scan-form{grid-template-columns:1fr;}
+  .term-row{flex-direction:column;align-items:stretch;}
+  .term-prompt{display:none;}
+}
+
+footer{
+  background:#060606;border-top:1px solid #140000;
+  padding:8px 28px;font-size:.65rem;color:#2a0000;
+  letter-spacing:.1em;display:flex;justify-content:space-between;
+}
+</style>
+</head>
+<body>
+
+<!-- ══ SPLASH ══ -->
+<div id="splash">
+  <div class="fire-bg"></div>
+  <div id="sparks"></div>
+
+  <div class="devil-wrap">
+    <svg class="devil-svg" viewBox="0 0 260 300" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="130" cy="288" rx="65" ry="10" fill="rgba(0,0,0,0.6)"/>
+      <!-- Tail -->
+      <g class="tail">
+        <path d="M175 210 Q210 230 220 260 Q230 285 210 285 Q195 285 200 270 Q205 255 195 245 Q185 235 178 225 Z" fill="#8b0000"/>
+        <polygon points="207,288 218,278 224,292" fill="#cc0000"/>
+      </g>
+      <!-- Body -->
+      <ellipse cx="130" cy="200" rx="62" ry="75" fill="#cc0000"/>
+      <ellipse cx="130" cy="210" rx="38" ry="50" fill="#e03030"/>
+      <!-- Wings -->
+      <path d="M70 170 Q30 130 20 80 Q40 100 60 130 Q50 100 55 60 Q70 90 75 140 Z" fill="#770000"/>
+      <path d="M190 170 Q230 130 240 80 Q220 100 200 130 Q210 100 205 60 Q190 90 185 140 Z" fill="#770000"/>
+      <!-- Neck + Head -->
+      <ellipse cx="130" cy="135" rx="28" ry="18" fill="#cc0000"/>
+      <ellipse cx="130" cy="100" rx="50" ry="52" fill="#dd1111"/>
+      <!-- Horns -->
+      <path d="M95 58 Q80 20 88 5 Q98 25 100 55 Z" fill="#990000"/>
+      <path d="M90 55 Q85 38 88 25 Q93 35 95 52 Z" fill="#cc2200"/>
+      <path d="M165 58 Q180 20 172 5 Q162 25 160 55 Z" fill="#990000"/>
+      <path d="M170 55 Q175 38 172 25 Q167 35 165 52 Z" fill="#cc2200"/>
+      <!-- Ears -->
+      <path d="M82 95 Q68 85 70 70 Q80 80 86 92 Z" fill="#bb0000"/>
+      <path d="M178 95 Q192 85 190 70 Q180 80 174 92 Z" fill="#bb0000"/>
+      <!-- Eyes -->
+      <ellipse cx="112" cy="96" rx="14" ry="12" fill="#fff"/>
+      <ellipse cx="148" cy="96" rx="14" ry="12" fill="#fff"/>
+      <ellipse class="eye-glow" cx="112" cy="97" rx="9" ry="9" fill="#ff4500"/>
+      <ellipse class="eye-glow" cx="148" cy="97" rx="9" ry="9" fill="#ff4500"/>
+      <ellipse cx="112" cy="97" rx="3" ry="8" fill="#000"/>
+      <ellipse cx="148" cy="97" rx="3" ry="8" fill="#000"/>
+      <circle cx="115" cy="93" r="2.5" fill="rgba(255,255,255,0.7)"/>
+      <circle cx="151" cy="93" r="2.5" fill="rgba(255,255,255,0.7)"/>
+      <!-- Nose -->
+      <circle cx="126" cy="110" r="3" fill="#aa0000"/>
+      <circle cx="134" cy="110" r="3" fill="#aa0000"/>
+      <!-- Mouth -->
+      <path d="M108 126 Q130 142 152 126" stroke="#770000" stroke-width="2.5" fill="none"/>
+      <rect x="116" y="127" width="6" height="8" rx="1" fill="#fff"/>
+      <rect x="124" y="128" width="6" height="7" rx="1" fill="#fff"/>
+      <rect x="132" y="128" width="6" height="7" rx="1" fill="#fff"/>
+      <rect x="140" y="127" width="6" height="8" rx="1" fill="#fff"/>
+      <path d="M110 127 L106 136 L115 127 Z" fill="#fff"/>
+      <path d="M150 127 L154 136 L145 127 Z" fill="#fff"/>
+      <!-- Claws -->
+      <path d="M70 180 Q45 190 40 210 Q50 205 58 215 Q48 215 47 225 Q58 218 65 228 Q57 230 58 240 Q68 230 72 240 Q76 220 78 200 Z" fill="#cc0000"/>
+      <path d="M190 180 Q215 190 220 210 Q210 205 202 215 Q212 215 213 225 Q202 218 195 228 Q203 230 202 240 Q192 230 188 240 Q184 220 182 200 Z" fill="#cc0000"/>
+      <!-- Legs -->
+      <path d="M100 265 Q90 280 88 295 Q100 290 104 282 Q108 292 112 295 Q114 278 110 265 Z" fill="#bb0000"/>
+      <path d="M160 265 Q170 280 172 295 Q160 290 156 282 Q152 292 148 295 Q146 278 150 265 Z" fill="#bb0000"/>
+      <ellipse cx="100" cy="294" rx="10" ry="5" fill="#660000"/>
+      <ellipse cx="160" cy="294" rx="10" ry="5" fill="#660000"/>
+      <!-- Pentagram -->
+      <text x="130" y="218" text-anchor="middle" font-size="22" fill="rgba(0,0,0,0.4)">⛧</text>
+    </svg>
+  </div>
+
+  <div class="splash-title">INFERNO HACK</div>
+  <div class="splash-sub">☠ suite de cybersécurité v6.6.6 ☠</div>
+  <button class="btn-enter" onclick="enterApp()">▶ ENTRER</button>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app">
+  <header>
+    <div class="logo">☠ INFERNO HACK</div>
+    <span style="font-size:.65rem;color:#333;letter-spacing:.15em">v6.6.6</span>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+      <div class="dot"></div>
+      <span class="dot-lbl">CONNECTÉ</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav>
+      <div class="nav-sep">Modules</div>
+      <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="ni">💀</span> Dashboard</div>
+      <div class="nav-item" onclick="showPage('recon',this)"><span class="ni">🔍</span> Reconnaissance</div>
+      <div class="nav-item" onclick="showPage('scan',this)"><span class="ni">📡</span> Scan Réseau</div>
+      <div class="nav-item" onclick="showPage('exploit',this)"><span class="ni">💣</span> Exploitation</div>
+      <div class="nav-item" onclick="showPage('crack',this)"><span class="ni">🔓</span> Password Crack</div>
+      <div class="nav-item" onclick="showPage('web',this)"><span class="ni">🌐</span> Audit Web</div>
+      <div class="nav-item" onclick="showPage('cams',this)"><span class="ni">📷</span> Caméras Demo</div>
+      <div class="nav-sep">Système</div>
+      <div class="nav-item" onclick="showPage('terminal',this)"><span class="ni">⌨️</span> Terminal</div>
+      <div class="nav-item" onclick="showPage('logs',this)"><span class="ni">📋</span> Logs</div>
+    </nav>
+
+    <main>
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <h2>☠ Dashboard</h2>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-label">Assets suivis</div><div class="stat-value">184</div><div class="stat-sub">Postes, serveurs, appliances et flux de labo référencés.</div></div>
+          <div class="stat-card"><div class="stat-label">Incidents actifs</div><div class="stat-value">07</div><div class="stat-sub">2 prioritaires, 3 en analyse, 2 en attente de validation.</div></div>
+          <div class="stat-card"><div class="stat-label">Couverture capteurs</div><div class="stat-value">96%</div><div class="stat-sub">Agents remontant des données dans la dernière heure.</div></div>
+          <div class="stat-card"><div class="stat-label">SLA moyen</div><div class="stat-value">14m</div><div class="stat-sub">Temps moyen avant prise en charge par l'équipe de démo.</div></div>
+        </div>
+        <div class="cards">
+          <div class="card"><div class="card-icon">🔍</div><div class="card-title">RECONNAISSANCE</div><div class="card-desc">Collecte d'infos, OSINT, DNS, WHOIS</div></div>
+          <div class="card"><div class="card-icon">📡</div><div class="card-title">SCAN RÉSEAU</div><div class="card-desc">Ports ouverts, services, OS fingerprint</div></div>
+          <div class="card"><div class="card-icon">💣</div><div class="card-title">EXPLOITATION</div><div class="card-desc">CVE, payload, reverse shell</div></div>
+          <div class="card"><div class="card-icon">🔓</div><div class="card-title">PASSWORD CRACK</div><div class="card-desc">Brute force, dictionnaire, rainbow</div></div>
+          <div class="card"><div class="card-icon">🌐</div><div class="card-title">ATTAQUES WEB</div><div class="card-desc">SQLi, XSS, LFI, CSRF, Burp proxy</div></div>
+          <div class="card"><div class="card-icon">👻</div><div class="card-title">POST-EXPLOIT</div><div class="card-desc">Persistance, pivot, exfiltration</div></div>
+        </div>
+        <div class="pro-grid">
+          <div class="panel">
+            <div class="panel-head"><strong>File incidents</strong><span>rotation 24/7</span></div>
+            <div class="mini-list">
+              <div class="mini-item"><div><b>IR-2031</b><em>Suspicion d'exposition de snapshot sur gateway media</em></div><span>priorité P1</span></div>
+              <div class="mini-item"><div><b>IR-2027</b><em>Variation anormale du taux d'erreurs sur l'API interne</em></div><span>analyse P2</span></div>
+              <div class="mini-item"><div><b>IR-2018</b><em>Nouvelle signature CVE corrélée à trois assets Windows</em></div><span>triage P2</span></div>
+              <div class="mini-item"><div><b>IR-2009</b><em>Caméra de démo parking hors ligne depuis 12 min</em></div><span>ops P3</span></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><strong>Santé plateforme</strong><span>snapshot live</span></div>
+            <table class="table-lite">
+              <thead><tr><th>Service</th><th>Etat</th><th>Latence</th></tr></thead>
+              <tbody>
+                <tr><td>Collector SIEM</td><td><span class="severity-dot sev-low"></span>OK</td><td>18 ms</td></tr>
+                <tr><td>Index CVE</td><td><span class="severity-dot sev-low"></span>OK</td><td>24 ms</td></tr>
+                <tr><td>Mur vidéo demo</td><td><span class="severity-dot sev-med"></span>DEGRADE</td><td>72 ms</td></tr>
+                <tr><td>Bus d'alertes</td><td><span class="severity-dot sev-low"></span>OK</td><td>11 ms</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="terminal">
+          <div class="t-line t-info">[*] Inferno Hack Suite v6.6.6 — Initialisé</div>
+          <div class="t-line t-out">[+] Modules chargés : 6/6</div>
+          <div class="t-line t-out">[+] Base CVE mise à jour</div>
+          <div class="t-line t-info">[*] Prêt. Sélectionnez un module.</div>
+        </div>
+        <div class="pro-grid">
+          <div class="panel">
+            <div class="panel-head"><strong>Chronologie d'activité</strong><span>dernières 2 h</span></div>
+            <div class="timeline">
+              <div class="timeline-item"><strong>07:14 CET</strong><span>Lot de 18 signatures normalisées injecté dans la base d'indicateurs de démo.</span></div>
+              <div class="timeline-item"><strong>07:09 CET</strong><span>Scan réseau interne terminé sur le segment labo-b. Trois services web confirmés, un hôte en maintenance.</span></div>
+              <div class="timeline-item"><strong>06:58 CET</strong><span>Le moteur d'audit web a remonté un répertoire listable et un contrôle d'entrée à vérifier sur l'environnement sandbox.</span></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><strong>Tags de supervision</strong><span>vue rapide</span></div>
+            <div class="pill-row">
+              <div class="pill">SOC demo</div>
+              <div class="pill">Inventaire CMDB</div>
+              <div class="pill">CVE enrichies</div>
+              <div class="pill">Caméras autorisées</div>
+              <div class="pill">Audit web</div>
+              <div class="pill">Journalisation</div>
+              <div class="pill">Mode formation</div>
+            </div>
+          </div>
+        </div>
+        <div class="info-panel">
+          <div class="info-title">Catalogue de capacités demo</div>
+          <div class="info-copy">Cette suite présente des modules simulés typiques d'une plateforme d'audit et de supervision offensive défensive. Les libellés ci-dessous servent d'habillage fonctionnel et de parcours pédagogique, sans exécution réelle sensible.</div>
+        </div>
+        <div class="catalog-grid">
+          <div class="catalog-card">
+            <h3>🔍 Reconnaissance & Scan</h3>
+            <ul>
+              <li>Scan de ports de démonstration pour visualiser les services exposés sur une cible de labo.</li>
+              <li>Enumération simulée pour afficher utilisateurs, partages réseau et enregistrements DNS d'un environnement test.</li>
+              <li>OSINT de formation pour montrer la collecte d'informations publiques comme emails, domaines et métadonnées.</li>
+            </ul>
+          </div>
+          <div class="catalog-card">
+            <h3>🔓 Analyse de vulnérabilités</h3>
+            <ul>
+              <li>Base de connaissances de type CVE / Metasploit orientée priorisation et traitement des failles connues.</li>
+              <li>Fuzzing simulé pour illustrer la découverte d'erreurs applicatives sur des entrées mal gérées.</li>
+              <li>Détection d'injections potentielles SQL, commandes ou LDAP dans une logique d'audit applicatif.</li>
+            </ul>
+          </div>
+          <div class="catalog-card">
+            <h3>🌐 Réseau & Trafic</h3>
+            <ul>
+              <li>Volet sniffing pédagogique pour lire des métriques de trafic et comprendre les flux observables.</li>
+              <li>MITM représenté comme scénario théorique de supervision de risque entre deux points de communication.</li>
+              <li>Spoofing et déni de service présentés comme menaces connues à surveiller dans les journaux et alertes.</li>
+            </ul>
+          </div>
+          <div class="catalog-card">
+            <h3>🔐 Secrets & Authentification</h3>
+            <ul>
+              <li>Brute force, dictionnaire et rainbow tables décrits comme méthodes de test de robustesse sur hashes de labo.</li>
+              <li>Bench de politiques mots de passe et MFA pour analyser le niveau de résistance attendu.</li>
+              <li>Capture de handshakes Wi-Fi mentionnée comme cas d'école dans un cadre autorisé de formation.</li>
+            </ul>
+          </div>
+          <div class="catalog-card">
+            <h3>🕸️ Web & Proxy</h3>
+            <ul>
+              <li>Scanners web de type Burp Suite ou Nikto utilisés comme références d'audit et d'observation.</li>
+              <li>XSS, CSRF, LFI et RFI affichés comme familles de failles applicatives courantes à documenter.</li>
+              <li>Proxy d'interception décrit comme composant de test contrôlé pour inspecter les échanges HTTP.</li>
+            </ul>
+          </div>
+          <div class="catalog-card">
+            <h3>🎭 Ingénierie sociale & Persistance</h3>
+            <ul>
+              <li>Phishing et faux sites présentés comme scénarios de sensibilisation à détecter dans un programme de sécurité.</li>
+              <li>Génération de payloads, élévation de privilèges, backdoors et effacement de traces exposés comme risques à connaître.</li>
+              <li>Le module insiste sur la défense, la remédiation et la compréhension des chaînes d'attaque plutôt que sur leur exécution.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="panel" style="margin-bottom:18px;">
+          <div class="panel-head"><strong>Outils connus</strong><span>référentiel demo</span></div>
+          <table class="table-lite">
+            <thead><tr><th>Outil</th><th>Usage affiché</th></tr></thead>
+            <tbody>
+              <tr><td>Kali Linux</td><td>Distribution de référence pour environnements de test et de formation.</td></tr>
+              <tr><td>Metasploit</td><td>Framework de démonstration pour base d'exploits et workflows d'analyse.</td></tr>
+              <tr><td>Burp Suite</td><td>Audit applicatif web, interception contrôlée et revue de requêtes.</td></tr>
+              <tr><td>Wireshark</td><td>Analyse réseau et lecture de trafic capturé dans un périmètre autorisé.</td></tr>
+              <tr><td>Nmap</td><td>Découverte réseau, cartographie de ports et identification de services.</td></tr>
+              <tr><td>Aircrack-ng</td><td>Référence pédagogique liée à la sécurité Wi-Fi et aux laboratoires radio.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- RECON -->
+      <div class="page" id="page-recon">
+        <h2>🔍 Reconnaissance</h2>
+        <div class="info-panel">
+          <div class="info-title">Mode demo et labo</div>
+          <div class="info-copy">Ce module simule une collecte d'informations sur des cibles de test, des domaines de démonstration et des personas fictifs. Il sert à présenter l'interface et les flux d'analyse sans profiler de vraies personnes.</div>
+        </div>
+        <div class="scan-form">
+          <input class="inp" id="recon-target" placeholder="cible demo : domaine / IP / persona"/>
+          <button class="btn-primary" onclick="runRecon()">LANCER</button>
+        </div>
+        <div class="cards">
+          <div class="card" onclick="reconType='whois'"><div class="card-icon">🌍</div><div class="card-title">WHOIS</div><div class="card-desc">Infos registre domaine</div></div>
+          <div class="card" onclick="reconType='dns'"><div class="card-icon">🗺️</div><div class="card-title">DNS ENUM</div><div class="card-desc">A, MX, NS, TXT, CNAME</div></div>
+          <div class="card" onclick="reconType='osint'"><div class="card-icon">🕵️</div><div class="card-title">OSINT</div><div class="card-desc">Empreinte publique simulée</div></div>
+          <div class="card" onclick="reconType='subdomain'"><div class="card-icon">🔗</div><div class="card-title">SUBDOMAINS</div><div class="card-desc">Brute force sous-domaines</div></div>
+          <div class="card" onclick="reconType='persona'"><div class="card-icon">🧭</div><div class="card-title">PERSONAS TEST</div><div class="card-desc">Profils fictifs et zones de labo</div></div>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-card">
+            <div class="guide-step">Etape 1</div>
+            <p>Saisis une cible de démonstration. Exemples: <code>lab.local</code>, <code>10.10.10.15</code> ou <code>persona-alpha</code>.</p>
+          </div>
+          <div class="guide-card">
+            <div class="guide-step">Etape 2</div>
+            <p>Choisis un mode: registre domaine, cartes DNS, empreinte publique simulée ou personas fictifs pour la formation.</p>
+          </div>
+          <div class="guide-card">
+            <div class="guide-step">Etape 3</div>
+            <p>Lis les sorties dans le terminal pour comprendre le type de données remontées et la façon de les interpréter.</p>
+          </div>
+        </div>
+        <div class="terminal" id="recon-term">
+          <div class="t-line t-info">[*] Sélectionnez un module et entrez une cible...</div>
+        </div>
+      </div>
+
+      <!-- SCAN -->
+      <div class="page" id="page-scan">
+        <h2>📡 Scan Réseau</h2>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-label">Segments connus</div><div class="stat-value">12</div><div class="stat-sub">Zones labo, DMZ de test et VLAN maquette.</div></div>
+          <div class="stat-card"><div class="stat-label">Dernier run</div><div class="stat-value">06:51</div><div class="stat-sub">Scan programmé achevé sans erreur bloquante.</div></div>
+          <div class="stat-card"><div class="stat-label">Hôtes vus</div><div class="stat-value">43</div><div class="stat-sub">Périmètre détecté sur la dernière fenêtre de collecte.</div></div>
+        </div>
+        <div class="scan-form">
+          <input class="inp" id="scan-ip" placeholder="IP ou plage : 192.168.1.1 / 192.168.1.0/24"/>
+          <button class="btn-primary" onclick="runScan()">SCANNER</button>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-card"><div class="guide-step">Portée</div><p>Le scan illustre une découverte d'hôtes et de services dans un environnement de démonstration contenu.</p></div>
+          <div class="guide-card"><div class="guide-step">Interprétation</div><p>Utilise les ports, versions et états pour alimenter l'inventaire, la gestion de correctifs et la documentation.</p></div>
+          <div class="guide-card"><div class="guide-step">Corrélation</div><p>Les résultats peuvent être croisés avec la base CVE et la file d'incidents du dashboard pour enrichir le contexte.</p></div>
+        </div>
+        <div id="scan-progress" style="display:none">
+          <div style="font-size:.7rem;color:#ff4500;margin-bottom:4px" id="scan-status">Scan en cours...</div>
+          <div class="prog-wrap"><div class="prog-bar" id="prog-bar" style="width:0%"></div></div>
+        </div>
+        <table class="result-table" id="scan-results" style="display:none">
+          <thead><tr><th>PORT</th><th>PROTOCOLE</th><th>SERVICE</th><th>ÉTAT</th><th>VERSION</th></tr></thead>
+          <tbody id="scan-tbody"></tbody>
+        </table>
+        <div class="pro-grid" style="margin-top:18px;">
+          <div class="panel">
+            <div class="panel-head"><strong>Résumé technique</strong><span>post-run</span></div>
+            <div class="mini-list">
+              <div class="mini-item"><div><b>Empreinte probable</b><em>Cluster Linux / nginx / OpenSSH</em></div><span>confiance 0.82</span></div>
+              <div class="mini-item"><div><b>Surface exposée</b><em>HTTP, HTTPS, SSH, base de données</em></div><span>4 services</span></div>
+              <div class="mini-item"><div><b>Action conseillée</b><em>Comparer versions observées et baseline CMDB</em></div><span>triage</span></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><strong>Conformité</strong><span>contrôles</span></div>
+            <table class="table-lite">
+              <thead><tr><th>Contrôle</th><th>Etat</th></tr></thead>
+              <tbody>
+                <tr><td>SSH conforme baseline</td><td>à vérifier</td></tr>
+                <tr><td>Port SMB inutile</td><td>fermé</td></tr>
+                <tr><td>TLS standard</td><td>présumé</td></tr>
+                <tr><td>DB isolée</td><td>revue requise</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPLOIT -->
+      <div class="page" id="page-exploit">
+        <h2>💣 Exploitation</h2>
+        <div class="info-panel">
+          <div class="info-title">Base de connaissance vulnérabilités</div>
+          <div class="info-copy">Cette vue sert de centre d'analyse CVE: priorisation, niveau CVSS, exposition potentielle et décisions de traitement dans un cadre de remédiation.</div>
+        </div>
+        <div class="scan-form">
+          <input class="inp" id="cve-search" placeholder="Rechercher CVE : apache, ssh, log4j..."/>
+          <button class="btn-primary" onclick="searchCVE()">RECHERCHER</button>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-label">CVE cataloguées</div><div class="stat-value">45k+</div><div class="stat-sub">Corpus de démonstration indexé pour la recherche et le triage.</div></div>
+          <div class="stat-card"><div class="stat-label">Critiques suivies</div><div class="stat-value">132</div><div class="stat-sub">Entrées marquées comme prioritaires pour les assets observés.</div></div>
+          <div class="stat-card"><div class="stat-label">Correctifs prêts</div><div class="stat-value">28</div><div class="stat-sub">Patches ou contournements documentés dans la base de runbooks.</div></div>
+        </div>
+        <div class="terminal" id="exploit-term">
+          <div class="t-line t-info">[*] Base CVE chargée — 45 231 entrées</div>
+          <div class="t-line t-out">[+] Frameworks : Metasploit, ExploitDB</div>
+        </div>
+        <div id="cve-list"></div>
+      </div>
+
+      <!-- CRACK -->
+      <div class="page" id="page-crack">
+        <h2>🔓 Password Crack</h2>
+        <div class="info-panel">
+          <div class="info-title">Laboratoire hash et politique mots de passe</div>
+          <div class="info-copy">Vue de démonstration dédiée à l'étude de robustesse des secrets de test, à la comparaison de politiques et à la mesure de couverture de dictionnaires en environnement maîtrisé.</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px">
+          <div>
+            <div style="font-size:.7rem;color:#555;margin-bottom:6px">HASH / CIBLE</div>
+            <input class="inp" style="width:100%" id="hash-input" placeholder="hash ou login cible"/>
+          </div>
+          <div>
+            <div style="font-size:.7rem;color:#555;margin-bottom:6px">MODE</div>
+            <select class="inp" style="width:100%" id="crack-mode">
+              <option>Brute Force</option>
+              <option>Dictionnaire (rockyou)</option>
+              <option>Rainbow Tables</option>
+              <option>Hybrid</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-primary" style="margin-bottom:16px" onclick="startCrack()">⚡ DÉMARRER</button>
+        <div class="pro-grid">
+          <div class="panel">
+            <div class="panel-head"><strong>Nœuds de calcul</strong><span>pool demo</span></div>
+            <table class="table-lite">
+              <thead><tr><th>Node</th><th>GPU</th><th>Charge</th></tr></thead>
+              <tbody>
+                <tr><td>gpu-01</td><td>RTX A5000</td><td>68%</td></tr>
+                <tr><td>gpu-02</td><td>RTX 4090</td><td>42%</td></tr>
+                <tr><td>gpu-03</td><td>MI210</td><td>maintenance</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><strong>Politiques observées</strong><span>bench interne</span></div>
+            <div class="mini-list">
+              <div class="mini-item"><div><b>Longueur minimale</b><em>12 caractères recommandés</em></div><span>ok</span></div>
+              <div class="mini-item"><div><b>MFA</b><em>Facteur secondaire attendu sur profils sensibles</em></div><span>partiel</span></div>
+              <div class="mini-item"><div><b>Rotation</b><em>90 jours sur comptes opérateurs</em></div><span>revue</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="terminal" id="crack-term">
+          <div class="t-line t-info">[*] Moteur Hashcat v6.2.6 — GPU prêt</div>
+          <div class="t-line t-out">[+] Wordlists : rockyou.txt (14M), darkweb.txt (8M)</div>
+        </div>
+      </div>
+
+      <!-- WEB -->
+      <div class="page" id="page-web">
+        <h2>🌐 Audit Web</h2>
+        <div class="info-panel">
+          <div class="info-title">Lecture des résultats</div>
+          <div class="info-copy">Le panneau web est désormais orienté audit. Il liste des indices de configuration, d'exposition d'en-têtes et de points d'attention applicatifs dans un contexte de démo contrôlée.</div>
+        </div>
+        <div class="scan-form">
+          <input class="inp" id="web-url" placeholder="URL cible : https://target.com"/>
+          <button class="btn-primary" onclick="webScan()">ANALYSER</button>
+        </div>
+        <div class="cards">
+          <div class="card"><div class="card-icon">🧪</div><div class="card-title">PARAMETRES</div><div class="card-desc">Points d'entrée applicatifs à auditer</div></div>
+          <div class="card"><div class="card-icon">📜</div><div class="card-title">SCRIPTS</div><div class="card-desc">Lecture DOM et événements client</div></div>
+          <div class="card"><div class="card-icon">📂</div><div class="card-title">EXPOSITION</div><div class="card-desc">Répertoires, listings, en-têtes</div></div>
+          <div class="card"><div class="card-icon">🛡️</div><div class="card-title">PROTECTION</div><div class="card-desc">CSP, cookies, anti-CSRF</div></div>
+        </div>
+        <div class="guide-grid">
+          <div class="guide-card">
+            <div class="guide-step">Saisie</div>
+            <p>Entre une URL de démonstration. Le module renvoie un résumé lisible orienté diagnostic, pas une chaîne d'attaque.</p>
+          </div>
+          <div class="guide-card">
+            <div class="guide-step">Analyse</div>
+            <p>Les sorties <code>[!]</code> signalent un risque potentiel à examiner. Les sorties <code>[+]</code> sont des constats de configuration.</p>
+          </div>
+          <div class="guide-card">
+            <div class="guide-step">Remédiation</div>
+            <p>Utilise ces signaux comme base pour corriger l'exposition, renforcer les entêtes et vérifier la validation applicative.</p>
+          </div>
+        </div>
+        <div class="terminal" id="web-term">
+          <div class="t-line t-info">[*] Proxy Burp Suite actif sur 127.0.0.1:8080</div>
+          <div class="t-line t-out">[+] Nikto v2.1.6 — Scanner web prêt</div>
+        </div>
+      </div>
+
+      <!-- CAMS -->
+      <div class="page" id="page-cams">
+        <h2>📷 Caméras Demo</h2>
+        <div class="info-panel">
+          <div class="info-title">Visualisation autorisée uniquement</div>
+          <div class="info-copy">Ce panneau simule une supervision vidéo pour des caméras de labo, de maquette ou des équipements que tu administres toi-même. Aucun accès à des flux tiers n'est implémenté.</div>
+        </div>
+        <div class="camera-grid">
+          <div class="cam-card">
+            <div class="cam-feed"><div class="cam-label">PORTE A - LAB 01</div></div>
+            <div class="cam-meta"><p>Etat: en ligne. Zone: entrée maquette. Détection simulée: 1 mouvement, badge reconnu, aucune alerte critique.</p></div>
+          </div>
+          <div class="cam-card">
+            <div class="cam-feed"><div class="cam-label">ATELIER - LAB 02</div></div>
+            <div class="cam-meta"><p>Etat: en ligne. Zone: atelier matériel. Détection simulée: activité faible, éclairage stable, aucun événement prioritaire.</p></div>
+          </div>
+          <div class="cam-card">
+            <div class="cam-feed"><div class="cam-label">PARKING - DEMO</div></div>
+            <div class="cam-meta"><p>Etat: maintenance. Zone: parking de test. Détection simulée: flux enregistré indisponible, vérification opérateur requise.</p></div>
+          </div>
+        </div>
+        <div class="legal-note">Pour un vrai système, branche ici uniquement des flux RTSP/ONVIF ou snapshots HTTP provenant d'équipements que tu possèdes ou que tu as mission d'administrer.</div>
+      </div>
+
+      <!-- TERMINAL -->
+      <div class="page" id="page-terminal">
+        <h2>⌨️ Terminal</h2>
+        <div class="guide-grid">
+          <div class="guide-card">
+            <div class="guide-step">Commandes utiles</div>
+            <p><code>help</code> liste les commandes de démo. <code>clear</code> vide la console. Les autres commandes affichent des sorties simulées.</p>
+          </div>
+          <div class="guide-card">
+            <div class="guide-step">Lecture</div>
+            <p>Les lignes vertes sont des commandes, les lignes orange des informations système, les lignes rouges des alertes ou erreurs.</p>
+          </div>
+          <div class="guide-card">
+            <div class="guide-step">Objectif</div>
+            <p>Ce terminal sert à présenter des scénarios de formation et de supervision, pas à exécuter des actions réelles.</p>
+          </div>
+        </div>
+        <div class="terminal" id="main-term">
+          <div class="t-line t-info">inferno@hack:~$ <span class="t-cmd">bienvenue — tapez 'help'</span></div>
+        </div>
+        <div class="term-row">
+          <span class="term-prompt">inferno@hack:~$</span>
+          <input class="term-input" id="term-cmd" placeholder="commande..." onkeydown="termKey(event)"/>
+          <button class="btn-run" onclick="runCmd()">EXEC</button>
+        </div>
+      </div>
+
+      <!-- LOGS -->
+      <div class="page" id="page-logs">
+        <h2>📋 Logs Système</h2>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-label">Evénements / min</div><div class="stat-value">1.8k</div><div class="stat-sub">Débit moyen absorbé par le pipeline de démo.</div></div>
+          <div class="stat-card"><div class="stat-label">Sources actives</div><div class="stat-value">27</div><div class="stat-sub">Endpoints, webhooks, flux réseau et caméras autorisées.</div></div>
+          <div class="stat-card"><div class="stat-label">Rétention</div><div class="stat-value">30j</div><div class="stat-sub">Fenêtre de recherche locale paramétrée dans l'index.</div></div>
+        </div>
+        <div class="terminal" style="min-height:400px">
+          <div class="t-line t-info">[2024-01-15 03:14:15] [INFO] Démarrage du système</div>
+          <div class="t-line t-out">[2024-01-15 03:14:16] [OK] Modules chargés</div>
+          <div class="t-line t-out">[2024-01-15 03:14:20] [OK] Réseau disponible</div>
+          <div class="t-line t-err">[2024-01-15 03:14:22] [WARN] Tentative détectée depuis 10.0.0.99</div>
+          <div class="t-line t-out">[2024-01-15 03:14:23] [OK] Mode furtif actif</div>
+        </div>
+        <div class="pro-grid">
+          <div class="panel">
+            <div class="panel-head"><strong>Pipeline ingestion</strong><span>étapes</span></div>
+            <div class="timeline">
+              <div class="timeline-item"><strong>Collecte</strong><span>Réception des événements depuis agents, API et flux autorisés.</span></div>
+              <div class="timeline-item"><strong>Normalisation</strong><span>Mappage de champs, horodatage CET et tagging par source.</span></div>
+              <div class="timeline-item"><strong>Indexation</strong><span>Stockage pour recherche et corrélation dashboard.</span></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><strong>Qualité des journaux</strong><span>contrôle</span></div>
+            <table class="table-lite">
+              <thead><tr><th>Source</th><th>Complétude</th><th>Horloge</th></tr></thead>
+              <tbody>
+                <tr><td>Firewall demo</td><td>99%</td><td>sync</td></tr>
+                <tr><td>Web app sandbox</td><td>93%</td><td>sync</td></tr>
+                <tr><td>Mur vidéo</td><td>81%</td><td>décalage +4s</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    <span>INFERNO HACK SUITE v6.6.6 — démo, labo et usage légal uniquement</span>
+    <span id="clock"></span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  const c=document.getElementById('sparks');
+  for(let i=0;i<55;i++){
+    const s=document.createElement('div');
+    s.className='spark';
+    const sz=Math.random()*6+2;
+    const hue=Math.random()<.5?'#ff4500':Math.random()<.5?'#ff9900':'#ffdd00';
+    s.style.cssText=`width:${sz}px;height:${sz}px;background:${hue};left:${Math.random()*100}%;animation-duration:${Math.random()*3+1.5}s;animation-delay:${Math.random()*3}s;box-shadow:0 0 ${sz*2}px ${hue};`;
+    c.appendChild(s);
+  }
+})();
+
+function enterApp(){
+  document.getElementById('splash').classList.add('hide');
+  setTimeout(()=>{
+    document.getElementById('splash').style.display='none';
+    document.getElementById('app').classList.add('visible');
+  },750);
+}
+
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  el.classList.add('active');
+}
+
+setInterval(()=>document.getElementById('clock').textContent=new Date().toLocaleTimeString('fr-FR'),1000);
+
+let reconType='whois';
+
+function addLine(id,type,text){
+  const t=document.getElementById(id);
+  const d=document.createElement('div');
+  d.className='t-line t-'+type;
+  d.textContent=text;
+  t.appendChild(d);
+  t.scrollTop=t.scrollHeight;
+}
+
+function runRecon(){
+  const target=document.getElementById('recon-target').value.trim()||'target.com';
+  const t='recon-term';
+  addLine(t,'info',`[*] ${reconType.toUpperCase()} sur ${target}...`);
+  const outs={
+    whois:[`Registrar: NameCheap`,`Created: 2019-07-22`,`Expires: 2026-07-22`,`Owner: REDACTED`],
+    dns:[`A → 104.21.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`,`MX → mail.${target}`,`NS → ns1.cloudflare.com`,`TXT → v=spf1 ~all`],
+    osint:[`Emails publics simulés : admin@${target}, support@${target}`,`Présence publique : 3 profils de démonstration`,`Indice de fuite simulé : 2 entrées pédagogiques`],
+    subdomain:[`www.${target}`,`api.${target}`,`mail.${target}`,`dev.${target}`,`staging.${target}`],
+    persona:[`Persona: Camille Noir`,`Zone de simulation: Lyon / Secteur Confluence`,`Confiance identité: profil fictif de formation`,`Dernière activité demo: salon cyber local, badge labo A12`],
+  };
+  (outs[reconType]||[]).forEach((o,i)=>setTimeout(()=>addLine(t,'out','  '+o),200+i*180));
+  setTimeout(()=>addLine(t,'info','[+] Terminé.'),200+(outs[reconType]||[]).length*180+100);
+}
+
+function runScan(){
+  document.getElementById('scan-progress').style.display='block';
+  document.getElementById('scan-results').style.display='none';
+  const bar=document.getElementById('prog-bar');
+  const status=document.getElementById('scan-status');
+  let p=0;
+  const iv=setInterval(()=>{
+    p+=Math.random()*8+3;
+    if(p>=100){p=100;clearInterval(iv);showScanResults();}
+    bar.style.width=p+'%';
+    status.textContent=p<100?`Scan en cours... ${Math.floor(p)}%`:'Terminé !';
+  },120);
+}
+
+function showScanResults(){
+  const ports=[[22,'TCP','SSH','open','OpenSSH 8.9'],[80,'TCP','HTTP','open','nginx/1.24'],[443,'TCP','HTTPS','open','nginx/1.24'],[3306,'TCP','MySQL','open','8.0.33'],[445,'TCP','SMB','closed','—']];
+  const tb=document.getElementById('scan-tbody');
+  tb.innerHTML=ports.map(p=>`<tr><td style="color:#ff9900">${p[0]}</td><td>${p[1]}</td><td style="color:#aaa">${p[2]}</td><td class="${p[3]==='open'?'badge-open':'badge-close'}">${p[3].toUpperCase()}</td><td style="color:#555">${p[4]}</td></tr>`).join('');
+  document.getElementById('scan-results').style.display='table';
+}
+
+function searchCVE(){
+  const q=document.getElementById('cve-search').value.trim()||'apache';
+  addLine('exploit-term','info',`[*] Recherche : "${q}"...`);
+  const cvs=[
+    {id:'CVE-2024-'+Math.floor(Math.random()*9000+1000),score:'9.8',desc:`RCE critique dans ${q}`,tag:'CRITIQUE'},
+    {id:'CVE-2023-'+Math.floor(Math.random()*9000+1000),score:'7.5',desc:`Élévation de privilèges ${q}`,tag:'HAUT'},
+    {id:'CVE-2022-'+Math.floor(Math.random()*9000+1000),score:'5.3',desc:`Info disclosure ${q}`,tag:'MOYEN'},
+  ];
+  document.getElementById('cve-list').innerHTML=cvs.map(c=>`
+    <div class="card" style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span style="color:#ff4500;font-size:.8rem">${c.id}</span>
+        <span class="tag ${c.tag==='CRITIQUE'?'tag-red':c.tag==='HAUT'?'tag-org':'tag-gray'}">${c.tag} — CVSS ${c.score}</span>
+      </div>
+      <div class="card-desc">${c.desc}</div>
+      <div style="margin-top:10px"><button class="btn-run" onclick="loadExploit('${c.id}')">CHARGER EXPLOIT</button></div>
+    </div>`).join('');
+  setTimeout(()=>addLine('exploit-term','out',`[+] ${cvs.length} CVE trouvées`),400);
+}
+
+function loadExploit(id){
+  addLine('exploit-term','info',`[*] Chargement exploit ${id}...`);
+  setTimeout(()=>addLine('exploit-term','out','[+] Module chargé — use exploit/multi/handler'),400);
+  setTimeout(()=>addLine('exploit-term','info','[*] Prêt. Configurez LHOST et LPORT.'),800);
+}
+
+let crackIv=null;
+function startCrack(){
+  const hash=document.getElementById('hash-input').value.trim()||'5f4dcc3b5aa765d61d8327deb882cf99';
+  const mode=document.getElementById('crack-mode').value;
+  if(crackIv)clearInterval(crackIv);
+  addLine('crack-term','info',`[*] ${mode} sur : ${hash.substring(0,20)}...`);
+  addLine('crack-term','out','[+] Vitesse : 8.2 GH/s');
+  let tries=0;
+  crackIv=setInterval(()=>{
+    tries+=Math.floor(Math.random()*180000+50000);
+    addLine('crack-term','out',`[~] Essais : ${tries.toLocaleString('fr-FR')}`);
+    if(tries>3000000){clearInterval(crackIv);addLine('crack-term','info','[+] MOT DE PASSE TROUVÉ : password123');}
+  },800);
+}
+
+function webScan(){
+  const url=document.getElementById('web-url').value.trim()||'https://target.com';
+  addLine('web-term','info',`[*] Analyse de ${url}...`);
+  const f=['[+] X-Powered-By exposé (PHP/8.1)','[!] Point d\'attention : paramètre "id" à valider côté serveur','[!] Point d\'attention : champ "search" reflète l\'entrée utilisateur','[+] Directory listing sur /uploads/','[+] 4 éléments à auditer'];
+  f.forEach((line,i)=>setTimeout(()=>addLine('web-term',line.includes('[!]')?'err':'out',line),400+i*350));
+}
+
+const helpLines=[
+  'inventory <asset>            → fiche d\'inventaire demo',
+  'whois <domain>               → infos domaine',
+  'dig <domain> ANY             → DNS lookup',
+  'camera status                → état des flux demo',
+  'audit <url>                  → résumé d\'audit web demo',
+  'clear                        → effacer terminal',
+];
+const fakeOut={
+  inventory:[{t:'info',v:'[*] Chargement fiche asset demo...'},{t:'out',v:'Nom: LAB-GW-01'},{t:'out',v:'Criticité: moyenne'},{t:'out',v:'Propriétaire: équipe plateforme'}],
+  whois:[{t:'info',v:'[*] Requête WHOIS...'},{t:'out',v:'Domain: TARGET.COM'},{t:'out',v:'Registrar: NameCheap'},{t:'out',v:'Created: 2018-03-11'}],
+  dig:[{t:'info',v:'[*] DNS lookup...'},{t:'out',v:'A → 93.184.216.34'},{t:'out',v:'MX → mail.target.com'},{t:'out',v:'NS → ns1.cloudflare.com'}],
+  camera:[{t:'info',v:'[*] Vérification du mur vidéo demo...'},{t:'out',v:'PORTE A - LAB 01 : online'},{t:'out',v:'ATELIER - LAB 02 : online'},{t:'out',v:'PARKING - DEMO : maintenance'}],
+  audit:[{t:'info',v:'[*] Résumé d audit web demo...'},{t:'out',v:'Headers à revoir : 2'},{t:'out',v:'Entrées utilisateur sensibles : 1'},{t:'out',v:'Cookies à durcir : 1'}],
+};
+
+function termKey(e){
+  if(e.key==='Enter')runCmd();
+}
+
+function runCmd(){
+  const inp=document.getElementById('term-cmd');
+  const cmd=inp.value.trim();
+  if(!cmd)return;
+  inp.value='';
+  addLine('main-term','cmd','inferno@hack:~$ '+cmd);
+  if(cmd==='help'){
+    helpLines.forEach(l=>addLine('main-term','out',l));
+    return;
+  }
+  if(cmd==='clear'){
+    document.getElementById('main-term').innerHTML='';
+    return;
+  }
+  const key=Object.keys(fakeOut).find(k=>cmd.startsWith(k));
+  if(key){
+    fakeOut[key].forEach((l,i)=>setTimeout(()=>addLine('main-term',l.t,l.v),i*120));
+  } else {
+    setTimeout(()=>addLine('main-term','err',`bash: ${cmd.split(' ')[0]}: introuvable`),100);
+  }
+}
+</script>
+</body>
+</html>
